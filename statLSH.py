@@ -3,11 +3,11 @@ import pandas as pd
 import re
 import matplotlib.pyplot as plt
 
-BRUTE_FILE = "./data/brute_force_1kpairs.csv"
+BRUTE_FILE = "./data/brute_force_10kpairs.csv"
 LSH_FILE = [
-    "./data/minhash_lsh_1kpairs_b125r8.csv",
-    "./data/minhash_lsh_1kpairs_b100r10.csv",
-    "./data/minhash_lsh_1kpairs_b200r5.csv",
+    "./data/minhash_lsh_10kpairs_b125r8.csv",
+    "./data/minhash_lsh_10kpairs_b100r10.csv",
+    "./data/minhash_lsh_10kpairs_b200r5.csv",
 ]
 
 with open(BRUTE_FILE, encoding="utf-8") as f:

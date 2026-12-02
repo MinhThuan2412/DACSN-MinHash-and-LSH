@@ -11,8 +11,8 @@ from minHash_LSH import (
     optimal_k, optimal_br, nearest_threshold_br,
 )
 
-IN_FILE = "./data/corpus_1k_with_variants.jsonl"
-OUT_FILE = "./data/minhash_lsh_1kpairs_b125r8.csv"
+IN_FILE = "./data/corpus_10k_with_variants.jsonl"
+OUT_FILE = "./data/minhash_lsh_10kpairs_b125r8.csv"
 
 
 MODE = "word"      # "char" hoặc "word"
@@ -25,7 +25,7 @@ SEED = 42
 K = 1000            # số hàm băm; None -> optimal_k(EPS, DELTA)
 EPS, DELTA = 0.05, 0.05
 B = 125             # số băng;   None -> chọn bằng BR_METHOD
-R = 8              # số hàng/băng; None -> chọn bằng BR_METHOD
+R = 8               # số hàng/băng; None -> chọn bằng BR_METHOD
 BR_METHOD = "optimal"   # "optimal" (cực tiểu FP+FN) hoặc "nearest" (θ gần t nhất)
 W_FP, W_FN = 1.0, 1.0   # trọng số cho "optimal"
 
@@ -60,12 +60,14 @@ print(f"Shingle xong: {time.time() - t0:.1f}s")
 t1 = time.time()
 mh = MinHasher(k=K, seed=SEED)
 sigs = mh.signatures(shingles)
-print(f"MinHash xong: {time.time() - t1:.1f}s")
+t_minHash = time.time() - t1 
+print(f"MinHash xong: {t_minHash:.1f}s")
 
 # LSH
 t2 = time.time()
 cands = lsh_candidates(sigs, B, R)
-print(f"LSH xong: {len(cands)} cặp ứng viên, {time.time() - t2:.1f}s")
+t_LSH = time.time() - t2
+print(f"LSH xong: {len(cands)} cặp ứng viên, {t_LSH:.1f}s")
 
 # Kiểm tra Jaccard
 t3 = time.time()
@@ -82,7 +84,7 @@ with open(OUT_FILE, "w", newline="", encoding="utf-8") as f:
     f.write(f"# method=minhash_lsh, mode={MODE}, q={Q}, t={T}, k={K}, b={B}, r={R}, "
             f"theta={theta:.4f}, seed={SEED}, n_docs={n}, "
             f"num_candidates={len(cands)}, "
-            f"time={total:.1f}s\n")
+            f"time={total:.1f}s, t_minHash={t_minHash:.1f}s, t_LSH={t_LSH:.1f}\n")
     writer = csv.writer(f)
     writer.writerow(["pair", "exact_jaccard"])
     for i, j, jac in pairs:

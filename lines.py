@@ -90,4 +90,24 @@ ax.grid(alpha=0.3)
 ax.legend(fontsize=8, loc="lower right")
 plt.tight_layout()
 #plt.savefig("./data/s_curve.png", dpi=150)
+
+# In dữ liệu
+for path in LSH_FILES:
+    b_, r_, hit_ = read_candidates(path)
+    hits_ = np.bincount(bin_idx, weights=hit_, minlength=N_BINS)
+    p_pair = 1 - (1 - J ** r_) ** b_
+    p_sum = np.bincount(bin_idx, weights=p_pair, minlength=N_BINS)
+
+    print(f"\n(b={b_}, r={r_})")
+    print(f"{'Khoảng J':<11}{'Tâm':>7}{'Số cặp':>7}{'Ứng viên':>10}"
+          f"{'Thực nghiệm':>13}{'Sai số':>8}{'LT (tâm)':>10}{'LT (TB)':>9}")
+    for k in range(N_BINS):
+        if cnt[k] == 0:
+            continue
+        emp = hits_[k] / cnt[k]
+        se = np.sqrt(emp * (1 - emp) / cnt[k])
+        p_ctr = 1 - (1 - centers[k] ** r_) ** b_        # P(s) tại tâm khoảng
+        p_avg = p_sum[k] / cnt[k]                       # trung bình P(J_i) trong khoảng
+        print(f"{edges[k]:.2f}-{edges[k+1]:.2f}  {centers[k]:>7.3f}{cnt[k]:>7d}{int(hits_[k]):>10d}"
+              f"{emp:>13.3f}{se:>8.3f}{p_ctr:>10.3f}{p_avg:>9.3f}")
 plt.show()

@@ -143,7 +143,7 @@ def main():
         print("Không có văn bản gần trùng.")
     for rank, (pos, j, j_hat) in enumerate(results[:args.top], 1):
         snippet = docs[pos]["text"][:100].replace("\n", " ")
-        print(f"id={docs[pos]['id']:<4} J={j:.4f}  Ĵ={j_hat:.4f}  {snippet}...")
+        print(f"pos={pos:<4} J={j:.4f}  Ĵ={j_hat:.4f}  {snippet}...")
     if len(results) > args.top:
         print(f"... và {len(results) - args.top} kết quả khác")
 
@@ -160,7 +160,7 @@ def main():
         if truth:
             print(f"Recall : {len(found & truth.keys()) / len(truth):.4f}")
         for pos in sorted(missed, key=lambda p: -truth[p]):
-            print(f"bỏ lỡ id={docs[pos]['id']:<6} J={truth[pos]:.4f}")
+            print(f"bỏ lỡ pos={pos:<6} J={truth[pos]:.4f}")
 
 
 if __name__ == "__main__":

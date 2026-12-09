@@ -4,7 +4,7 @@ import random
 from minHash_LSH import normalize
 SEED = 241606
 # bài 4 seed=2006, p=0.1, so=9090
-# bài 5 seed 241206, p=0.01, so=5360
+# bài 5 seed 241606, p=0.01, so=5360
 
 def mutate(words, p, vocab, rng):
     out = []

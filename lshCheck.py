@@ -12,7 +12,7 @@ from minHash_LSH import (
 )
 
 IN_FILE = "./data/corpus_10k_with_variants.jsonl"
-OUT_FILE = "./data/minhash_lsh_10kpairs_b125r8.csv"
+OUT_FILE = "./data/minhash_lsh_10kpairs_k1000_b125r8.csv"
 
 
 MODE = "word"      # "char" hoặc "word"
@@ -39,8 +39,10 @@ if B is None or R is None:
         B, R = optimal_br(K, T, W_FP, W_FN)
     else:
         B, R = nearest_threshold_br(K, T)
+# if B * R > K:
+#     raise ValueError(f"b*r = {B * R} vượt quá k = {K}")
 if B * R > K:
-    raise ValueError(f"b*r = {B * R} vượt quá k = {K}")
+    B = K // R
 theta = (1 / B) ** (1 / R)
 print(f"k={K}, b={B}, r={R}, theta={theta:.4f}")
 
@@ -54,7 +56,8 @@ n = len(texts)
 # Shingling
 t0 = time.time()
 shingles = [hash_shingles(shingle_fn(t, Q)) for t in texts]
-print(f"Shingle xong: {time.time() - t0:.1f}s")
+t_shinghle = time.time() - t0
+print(f"Shingle xong: {t_shinghle:.1f}s")
 
 # MinHash
 t1 = time.time()
@@ -84,7 +87,7 @@ with open(OUT_FILE, "w", newline="", encoding="utf-8") as f:
     f.write(f"# method=minhash_lsh, mode={MODE}, q={Q}, t={T}, k={K}, b={B}, r={R}, "
             f"theta={theta:.4f}, seed={SEED}, n_docs={n}, "
             f"num_candidates={len(cands)}, "
-            f"time={total:.1f}s, t_minHash={t_minHash:.1f}s, t_LSH={t_LSH:.1f}\n")
+            f"time={total:.1f}s, t_shingle={t_shinghle:.1f}s, t_minHash={t_minHash:.1f}s, t_LSH={t_LSH:.1f}\n")
     writer = csv.writer(f)
     writer.writerow(["pair", "exact_jaccard"])
     for i, j, jac in pairs:

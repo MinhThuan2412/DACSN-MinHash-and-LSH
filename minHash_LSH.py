@@ -2,8 +2,15 @@ import numpy as np
 import pandas as pd
 import math
 import json
+import re
+import unicodedata
 
 P = (1 << 31) - 1  
+
+def normalize(text):
+    text = unicodedata.normalize("NFC", text).lower()
+    text = re.sub(r"[^\w\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 # Shingling
 def char_shingles(text, q = 5):
@@ -54,9 +61,22 @@ class MinHasher:
             sig = np.minimum(sig, ((a * x + b) % P).min(axis=1))
         return sig.astype(np.uint32)
 
-    def signatures(self, docs_hashed):
-        return np.stack([self.signature(h) for h in docs_hashed]) #shape (số văn bản, k)
+    def signatures(self, docs_hashed, sigs=None):
+        if len(docs_hashed) == 0:
+            new = np.empty((0, self.k), dtype=np.uint32)
+        else:
+            new = np.stack([self.signature(h) for h in docs_hashed])
 
+        if sigs is None:
+            return new
+
+        sigs = np.asarray(sigs)
+        if sigs.ndim != 2 or sigs.shape[1] != self.k:
+            raise ValueError(f"không khớp k = {self.k} của MinHasher")
+        if sigs.dtype != np.uint32:
+            raise ValueError(f"sigs phải có dtype uint32, hiện là {sigs.dtype}")
+        return np.vstack([sigs, new])
+    
 # Jaccard
 def estimate_jaccard(sig1, sig2):
     return float(np.mean(sig1 == sig2))
@@ -86,6 +106,26 @@ def lsh_candidates(sigs, b, r):
             for x in range(m):
                 for y in range(x + 1, m):
                     cands.add((members[x], members[y]))
+    return cands
+
+def build_lsh_index(sigs, b, r):
+    index = []
+    for band in range(b):
+        start, end = band * r, (band + 1) * r
+        buckets = {}
+        for doc in range(len(sigs)):
+            key = tuple(sigs[doc][start:end])      
+            if key not in buckets:
+                buckets[key] = []
+            buckets[key].append(doc)
+        index.append(buckets)
+    return index
+
+def query_lsh(index, sig_q, b, r):
+    cands = set()
+    for band in range(b):
+        key = tuple(sig_q[band * r:(band+1) * r])
+        cands.update(index[band].get(key, ()))
     return cands
 
 # Tìm k

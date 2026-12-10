@@ -109,6 +109,8 @@ def lsh_candidates(sigs, b, r):
     return cands
 
 def build_lsh_index(sigs, b, r):
+    if b * r > sigs.shape[1]:
+        raise ValueError(f"b*r = {b * r} vượt quá k = {sigs.shape[1]}")
     index = []
     for band in range(b):
         start, end = band * r, (band + 1) * r

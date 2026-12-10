@@ -125,7 +125,7 @@ class TestBuildLshIndex:
             assert index[band][band_key(sigs, 3, band, R)] == [3]
 
     def test_bucket_key_is_band_slice_bytes(self, index, sigs):
-        assert sigs[2, 2:4].tobytes() in index[1]
+        assert tuple(sigs[2, 2:4]) in index[1]
 
     def test_unused_trailing_rows_are_ignored(self):
         # b*r = 6 < k = 8: hai cột cuối không tham gia
@@ -161,10 +161,12 @@ class TestQueryLsh:
         # doc 0, 1 trùng ở cả 4 băng nhưng mỗi id chỉ xuất hiện một lần
         assert sorted(query_lsh(index, sigs[0], B, R)) == [0, 1, 2]
 
-    def test_dtype_must_match_for_hit(self, index, sigs):
-        # khóa là bytes: chữ ký khác dtype sẽ không khớp (chốt hành vi này)
+    def test_dtype_does_not_affect_hit(self, index, sigs):
+    # khóa là tuple các số numpy: so sánh theo giá trị, nên dtype khác vẫn khớp
         q = sigs[0].astype(np.uint64)
-        assert query_lsh(index, q, B, R) == set()
+        res = query_lsh(index, q, B, R)
+        assert 0 in res
+        assert res == query_lsh(index, sigs[0], B, R)
 
     def test_consistent_with_lsh_candidates(self, index, sigs):
         pairs = lsh_candidates(sigs, B, R)

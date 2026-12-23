@@ -78,7 +78,7 @@ python lshCheck.py
 python statLSH.py          # in ứng viên, TP/FP/FN, recall, precision cho 3 file
 ```
 
-Bảng 10.1 (θ và P(s) lý thuyết) tính trực tiếp từ `θ = (1/b)^(1/r)` và `P(s) = 1 - (1 - s^r)^b`, không cần chạy dữ liệu.
+(θ và P(s) lý thuyết) tính trực tiếp từ `θ = (1/b)^(1/r)` và `P(s) = 1 - (1 - s^r)^b`, không cần chạy dữ liệu.
 
 ### Đường cong chữ S (n = 20.000)
 
@@ -88,13 +88,13 @@ Dùng `corpus_10k_with_variants.jsonl`, chạy `lshCheck.py` với `K = 1000` ch
 python lines.py            # tính J của 10.000 cặp (cache ./data/exact_j_10kpairs.npy) và vẽ hình
 ```
 
-`lines.py` chỉ giữ các ứng viên dạng `(i, n+i)`. Bảng 12.2 (TN ± SE và LT(TB) theo 20 khoảng J) chưa có script riêng; dữ liệu đầu vào là `J` trong file cache `.npy` và vector `hit` do `read_candidates` trả về.
+`lines.py` chỉ giữ các ứng viên dạng `(i, n+i)`. (TN ± SE và LT(TB) theo 20 khoảng J) chưa có script riêng; dữ liệu đầu vào là `J` trong file cache `.npy` và vector `hit` do `read_candidates` trả về.
 
 ### Mở rộng lên 20.000 văn bản
 
 1. Trong `bruteForce.py` đặt `IN_FILE = "./data/corpus_10k_with_variants.jsonl"` và `OUT_FILE = "./data/brute_force_10kpairs.csv"`. Vét cạn mất khoảng 11 giờ.
-2. Chạy `lshCheck.py` với `IN_FILE` như trên và ba cấu hình `(b, r)` ở trên (ghi ra các file `10kpairs`). Thời gian từng giai đoạn được in ra màn hình (Bảng 13.1).
-3. Trong `statLSH.py` đổi `BRUTE_FILE` và `LSH_FILE` sang các file `10kpairs`, rồi chạy `python statLSH.py` (Bảng 13.2).
+2. Chạy `lshCheck.py` với `IN_FILE` như trên và ba cấu hình `(b, r)` ở trên (ghi ra các file `10kpairs`). Thời gian từng giai đoạn được in ra màn hình.
+3. Trong `statLSH.py` đổi `BRUTE_FILE` và `LSH_FILE` sang các file `10kpairs`, rồi chạy `python statLSH.py`.
 
 Khi `K = 1000`, mảng tạm trong `MinHasher.signature` khoảng 160 MB; nếu thiếu RAM, giảm `chunk`.
 

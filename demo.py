@@ -143,19 +143,19 @@ def main():
         print("Không có văn bản gần trùng.")
     for rank, (pos, j, j_hat) in enumerate(results[:args.top], 1):
         snippet = docs[pos]["text"][:100].replace("\n", " ")
-        print(f"pos={pos:<4} J={j:.4f}  Ĵ={j_hat:.4f}  {snippet}...")
+        print(f"pos={pos:<4} J={j:.4f} Ĵ={j_hat:.4f} {snippet}...")
     if len(results) > args.top:
         print(f"... và {len(results) - args.top} kết quả khác")
 
     if args.force:
-        print("\nĐối chiếu với vét cạn ...")
+        print("\nĐối chiếu với vét cạn")
         shingles = [to_shingles(d["text"],args.mode,args.q) for d in docs]
         truth, t_bf = brute_force(q_sh, shingles, args)
         found = {pos for pos, _, _ in results}
         missed = truth.keys() - found
 
         print(f"Vét cạn: {len(truth)} văn bản có J >= {args.t} ({t_bf:.2f} s)")
-        print(f"LSH    : {len(found)} văn bản ({dt + t_idx:.1f} ms), "
+        print(f"LSH    : {len(found)} văn bản ({dt + t_idx:.1f} s), "
               f"bỏ lỡ {len(missed)}, ")
         if truth:
             print(f"Recall : {len(found & truth.keys()) / len(truth):.4f}")
